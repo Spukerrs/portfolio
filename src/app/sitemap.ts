@@ -9,6 +9,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1.0,
     },
     {
+      url: "https://spukerrs.vercel.app/studio",
+      lastModified: "2026-11-27",
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: "https://spukerrs.vercel.app/cv/cv-shair-cuello.pdf",
       lastModified: "2026-11-10",
       changeFrequency: "monthly",

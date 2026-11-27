@@ -44,6 +44,7 @@ export interface Project {
   span: "md:col-span-2" | "md:col-span-1";
   githubUrl?: string;
   demoUrl?: string;
+  youtubeUrl?: string;
   repoStatus?: "public" | "private" | "coming_soon";
   coAuthor?: TeamMember;
   media?: {
