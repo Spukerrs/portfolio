@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { portfolioData, type Collaboration } from "@/data/portfolio";
+import { portfolioTranslations, localizeCollaboration } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import { fetchLiveCollaborations } from "@/lib/supabase/portfolio-service";
 import { LinkedinIcon } from "@/components/ui/BrandIcons";
 import {
@@ -19,6 +21,8 @@ import {
 } from "lucide-react";
 
 export function Collaborations() {
+  const { locale } = useLocale();
+  const t = portfolioTranslations[locale].collaborations;
   const [collaborations, setCollaborations] = useState<Collaboration[]>(
     portfolioData.collaborations
   );
@@ -35,7 +39,7 @@ export function Collaborations() {
   }, []);
 
   // Strictly unique list — no artificial duplicates
-  const displayCollabs = collaborations;
+  const displayCollabs = collaborations.map((c) => localizeCollaboration(c, locale));
 
   // Horizontal scroll & drag state
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -267,7 +271,7 @@ export function Collaborations() {
                 <div className="p-3.5 rounded-xl bg-background/70 border border-border/80 text-xs text-muted mb-4 group-hover:border-accent/30 transition-colors">
                   <div className="flex items-center gap-1.5 text-foreground font-mono text-[11px] font-semibold mb-1">
                     <Sparkles className="w-3 h-3 text-accent" />
-                    <span>Mi aporte específico:</span>
+                    <span>{t.myContributionLabel}:</span>
                   </div>
                   <p className="text-muted leading-relaxed">
                     {item.myContribution}
@@ -289,7 +293,7 @@ export function Collaborations() {
                 </div>
 
                 <span className="inline-flex items-center gap-1 text-xs font-mono text-accent font-semibold group-hover:underline">
-                  <span>Ver ficha técnica</span>
+                  <span>{t.viewDetails}</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </span>
               </div>

@@ -6,16 +6,21 @@ import { motion, useReducedMotion } from "motion/react";
 import { Menu, X, ArrowUpRight, ArrowLeft } from "lucide-react";
 import { YoutubeIcon } from "@/components/ui/BrandIcons";
 import { studioData } from "@/data/studio";
+import { studioTranslations } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 
 export function StudioNavbar() {
+  const { locale } = useLocale();
+  const t = studioTranslations[locale].nav;
   const shouldReduceMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { name: "Services", href: "#services" },
-    { name: "Proof", href: "#proof" },
-    { name: "Process", href: "#process" },
-    { name: "Contact", href: "#contact" },
+    { name: t.services, href: "#services" },
+    { name: t.proof, href: "#proof" },
+    { name: t.process, href: "#process" },
+    { name: t.contact, href: "#contact" },
   ];
 
   return (
@@ -57,13 +62,14 @@ export function StudioNavbar() {
 
           {/* Right actions */}
           <div className="hidden md:flex items-center gap-2">
+            <LanguageSwitcher />
             <Link
               href="/"
               aria-label="Back to shair.dev home"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-surface/60 hover:bg-surface-hover hover:border-border-hover text-xs font-mono text-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Home</span>
+              <span>{t.home}</span>
             </Link>
             <a
               href={studioData.brand.youtubeUrl}
@@ -79,7 +85,7 @@ export function StudioNavbar() {
               href="#contact"
               className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-accent text-background text-xs font-semibold hover:bg-accent/90 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              <span>Book / Scope</span>
+              <span>{t.cta}</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </a>
           </div>
@@ -110,6 +116,9 @@ export function StudioNavbar() {
               </a>
             ))}
             <div className="h-px bg-border my-1" />
+            <div className="flex justify-center py-1">
+              <LanguageSwitcher />
+            </div>
             <div className="flex items-center justify-between gap-2 pt-1">
               <a
                 href={studioData.brand.youtubeUrl}

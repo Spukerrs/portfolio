@@ -3,8 +3,12 @@
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
+import { portfolioTranslations } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 
 export function Footer() {
+  const { locale } = useLocale();
+  const t = portfolioTranslations[locale].footer;
   const { profile } = portfolioData;
 
   const handleScrollToTop = () => {
@@ -28,26 +32,26 @@ export function Footer() {
           <span className="hidden sm:inline text-muted-dark">·</span>
           <span>© 2026 {profile.name}</span>
           <span className="hidden sm:inline text-muted-dark">·</span>
-          <span className="text-muted-dark">Diseñado con precisión técnica</span>
+          <span className="text-muted-dark">{t.tagline}</span>
         </div>
 
         {/* Right studio shortcut & back to top button */}
         <div className="flex items-center gap-3">
           <Link
             href="/studio"
-            aria-label="Ir a PromptToProd Studio"
+            aria-label={t.studioCta}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent-muted border border-accent/25 text-accent hover:bg-accent/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span>PromptToProd Studio</span>
+            <span>{t.studioCta}</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
           <button
             type="button"
             onClick={handleScrollToTop}
-            aria-label="Volver arriba al inicio de la página"
+            aria-label={t.backToTop}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface border border-border hover:border-border-hover text-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span>Volver arriba</span>
+            <span>{t.backToTop}</span>
             <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>

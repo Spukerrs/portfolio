@@ -6,9 +6,14 @@ import { motion, useReducedMotion } from "motion/react";
 import { Menu, X, ArrowUpRight, Share2 } from "lucide-react";
 import { GithubIcon } from "@/components/ui/BrandIcons";
 import { portfolioData } from "@/data/portfolio";
+import { portfolioTranslations } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
+import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
 import { ShareModal } from "@/components/ui/ShareModal";
 
 export function Navbar() {
+  const { locale } = useLocale();
+  const t = portfolioTranslations[locale].nav;
   const shouldReduceMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [shareModalOpen, setShareModalOpen] = useState(false);
@@ -39,11 +44,11 @@ export function Navbar() {
   const showNavbar = Boolean(shouldReduceMotion) || isReady;
 
   const navLinks = [
-    { name: "Proyectos", href: "#proyectos" },
-    { name: "Colaboraciones", href: "#colaboraciones" },
-    { name: "Metodología", href: "#metodologia" },
-    { name: "Stack", href: "#stack" },
-    { name: "Contacto", href: "#contacto" },
+    { name: t.projects, href: "#proyectos" },
+    { name: t.collaborations, href: "#colaboraciones" },
+    { name: t.methodology, href: "#metodologia" },
+    { name: t.stack, href: "#stack" },
+    { name: t.contact, href: "#contacto" },
   ];
 
   return (
@@ -85,23 +90,25 @@ export function Navbar() {
 
         {/* Right action buttons */}
         <div className="hidden md:flex items-center gap-2">
+          <LanguageSwitcher />
+
           <Link
             href="/studio"
-            aria-label="Ir a PromptToProd Studio"
+            aria-label="PromptToProd Studio"
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold text-background bg-accent hover:bg-accent/90 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <span>Studio</span>
+            <span>{t.studio}</span>
             <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </Link>
 
           <button
             type="button"
             onClick={() => setShareModalOpen(true)}
-            aria-label="Compartir enlace del portafolio"
+            aria-label={t.share}
             className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-muted hover:text-foreground bg-surface hover:bg-surface-hover border border-border hover:border-border-hover rounded-full transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Share2 className="w-3.5 h-3.5 text-accent-sky" aria-hidden="true" />
-            <span>Compartir</span>
+            <span>{t.share}</span>
           </button>
 
           {github && (
@@ -149,13 +156,18 @@ export function Navbar() {
             </Link>
           ))}
 
+          {/* Mobile Language Switcher */}
+          <div className="px-2 py-1 flex justify-center">
+            <LanguageSwitcher />
+          </div>
+
           {/* Mobile Studio Shortcut */}
           <Link
             href="/studio"
             onClick={() => setMobileMenuOpen(false)}
             className="flex items-center justify-between px-4 py-2.5 mt-1 rounded-lg text-xs font-mono font-semibold text-background bg-accent hover:bg-accent/90 transition-colors"
           >
-            <span>PromptToProd Studio (PTP)</span>
+            <span>{t.studioMobile}</span>
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
           </Link>
 

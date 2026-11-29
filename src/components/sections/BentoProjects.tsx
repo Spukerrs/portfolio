@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { portfolioData, type Project } from "@/data/portfolio";
+import { portfolioTranslations, localizeProject } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import { fetchLiveProjects } from "@/lib/supabase/portfolio-service";
 
 function ProjectVisual({ project }: { project: Project }) {
@@ -437,6 +439,8 @@ const KANBAN_STAGES: StageMeta[] = [
 ];
 
 export function BentoProjects() {
+  const { locale } = useLocale();
+  const t = portfolioTranslations[locale].projects;
   const [projects, setProjects] = useState<Project[]>(portfolioData.projects);
   const [selectedStage, setSelectedStage] = useState<StageFilter>("Todas");
 
@@ -462,10 +466,11 @@ export function BentoProjects() {
   const scrollLeftRef = useRef(0);
   const dragDistanceRef = useRef(0);
 
-  const filteredShelfProjects =
+  const filteredShelfProjects = (
     selectedStage === "Todas"
       ? projects
-      : projects.filter((p) => p.status === selectedStage);
+      : projects.filter((p) => p.status === selectedStage)
+  ).map((p) => localizeProject(p, locale));
 
   const activeStageMeta = KANBAN_STAGES.find((s) => s.status === selectedStage) || KANBAN_STAGES[0];
 
@@ -564,13 +569,13 @@ export function BentoProjects() {
       {/* Section Header */}
       <div className="flex flex-col items-center text-center mb-10">
         <span className="text-xs font-mono uppercase tracking-wider text-accent mb-2">
-          Portafolio de Soluciones
+          {t.eyebrow}
         </span>
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-4">
-          Proyectos & Herramientas
+          {t.heading}
         </h2>
         <p className="text-muted max-w-xl text-sm sm:text-base mb-8">
-          Software construido para resolver fricciones reales en video, automatización y desarrollo digital.
+          {t.subtitle}
         </p>
 
         {/* Shelf Stage Tags with Motion Spring */}
@@ -601,7 +606,7 @@ export function BentoProjects() {
                     />
                   )}
                   <StageIcon className="w-3.5 h-3.5 relative z-10" aria-hidden="true" />
-                  <span className="relative z-10">{stage.title}</span>
+                  <span className="relative z-10">{t.stages[stage.status].title}</span>
                   <span className="relative z-10 text-[10px] opacity-60">({count})</span>
                 </button>
               );
@@ -616,8 +621,8 @@ export function BentoProjects() {
             transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
             className="text-xs font-mono text-muted-dark max-w-xl text-center"
           >
-            <span className="text-foreground/90 font-medium">{activeStageMeta.title}: </span>
-            <span>{activeStageMeta.description}</span>
+            <span className="text-foreground/90 font-medium">{t.stages[activeStageMeta.status].title}: </span>
+            <span>{t.stages[activeStageMeta.status].description}</span>
           </motion.div>
         </div>
       </div>

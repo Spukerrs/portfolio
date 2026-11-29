@@ -3,6 +3,8 @@
 import { motion, useReducedMotion } from "motion/react";
 import { Gauge, Workflow, Layers, Check } from "lucide-react";
 import { studioData, type StudioService } from "@/data/studio";
+import { studioTranslations } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 
 const ICON_MAP: Record<string, typeof Gauge> = {
   "websites-redesigns": Gauge,
@@ -17,6 +19,8 @@ const ACCENT_STYLES: Record<StudioService["accent"], string> = {
 };
 
 export function StudioServicesBento() {
+  const { locale } = useLocale();
+  const t = studioTranslations[locale].services;
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -28,17 +32,17 @@ export function StudioServicesBento() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
         <div>
           <p className="text-xs font-mono uppercase tracking-widest text-accent mb-2">
-            01 / Services
+            {t.eyebrow}
           </p>
           <h2
             id="services-heading"
             className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground"
           >
-            Built for speed, shipped for production.
+            {t.heading}
           </h2>
         </div>
         <p className="text-sm sm:text-base text-muted max-w-md">
-          Three focused engineering engagements designed to move from idea or bottleneck to live, auditable software.
+          {t.subtitle}
         </p>
       </div>
 
@@ -46,6 +50,7 @@ export function StudioServicesBento() {
         {studioData.services.map((service, index) => {
           const Icon = ICON_MAP[service.id] ?? Layers;
           const isWide = service.span === "md:col-span-3";
+          const localized = t.items.find((i) => i.id === service.id) ?? service;
 
           return (
             <motion.article
@@ -63,7 +68,7 @@ export function StudioServicesBento() {
                       className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-mono ${ACCENT_STYLES[service.accent]}`}
                     >
                       <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{service.badge}</span>
+                      <span>{localized.badge}</span>
                     </span>
                     <span className="text-xs font-mono text-muted-dark">
                       0{index + 1}
@@ -71,11 +76,11 @@ export function StudioServicesBento() {
                   </div>
 
                   <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-                    {service.title}
+                    {localized.title}
                   </h3>
 
                   <p className="text-sm sm:text-base text-muted leading-relaxed">
-                    {service.description}
+                    {localized.description}
                   </p>
                 </div>
 
@@ -86,7 +91,7 @@ export function StudioServicesBento() {
                       : "pt-4 border-t border-border/70"
                   } space-y-2.5 text-sm text-foreground/90`}
                 >
-                  {service.deliverables.map((item) => (
+                  {localized.deliverables.map((item) => (
                     <li key={item} className="flex items-start gap-2.5">
                       <Check
                         className="w-4 h-4 text-accent shrink-0 mt-0.5"

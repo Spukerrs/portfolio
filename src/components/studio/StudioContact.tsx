@@ -5,6 +5,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { Calendar, Check, Copy, Mail, Send, MessageSquare } from "lucide-react";
 import { studioData } from "@/data/studio";
+import { studioTranslations } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 
 interface FormErrors {
   name?: string;
@@ -16,10 +18,12 @@ interface FormErrors {
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function StudioContact() {
+  const { locale } = useLocale();
+  const t = studioTranslations[locale].contact;
   const shouldReduceMotion = useReducedMotion();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [service, setService] = useState(studioData.serviceOptions[0]);
+  const [service, setService] = useState<string>(t.serviceOptions[0]);
   const [brief, setBrief] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [copied, setCopied] = useState(false);
@@ -27,16 +31,16 @@ export function StudioContact() {
   const validate = (): FormErrors => {
     const nextErrors: FormErrors = {};
     if (name.trim().length < 2) {
-      nextErrors.name = "Please enter your name (at least 2 characters).";
+      nextErrors.name = t.errors.name;
     }
     if (!EMAIL_REGEX.test(email.trim())) {
-      nextErrors.email = "Please enter a valid email address.";
+      nextErrors.email = t.errors.email;
     }
     if (!service.trim()) {
-      nextErrors.service = "Please select a service.";
+      nextErrors.service = t.errors.service;
     }
     if (brief.trim().length < 15) {
-      nextErrors.brief = "Please share at least 15 characters about your project.";
+      nextErrors.brief = t.errors.brief;
     }
     return nextErrors;
   };
@@ -47,8 +51,8 @@ export function StudioContact() {
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
-      toast.error("Please fix the highlighted fields", {
-        description: "All four fields are required to scope your project.",
+      toast.error(t.errors.toastTitle, {
+        description: t.errors.toastDesc,
       });
       return;
     }
@@ -57,8 +61,8 @@ export function StudioContact() {
     const body = `Name: ${name.trim()}\nEmail: ${email.trim()}\nService: ${service}\n\nProject Brief:\n${brief.trim()}`;
     const mailtoUrl = `mailto:${studioData.brand.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
-    toast.success("Project brief ready!", {
-      description: `Opening your email client to send directly to ${studioData.brand.email}.`,
+    toast.success(t.successToast, {
+      description: `${t.successDesc} ${studioData.brand.email}.`,
       duration: 4500,
     });
 
@@ -68,7 +72,7 @@ export function StudioContact() {
 
     setName("");
     setEmail("");
-    setService(studioData.serviceOptions[0]);
+    setService(t.serviceOptions[0]);
     setBrief("");
     setErrors({});
   };
@@ -77,13 +81,13 @@ export function StudioContact() {
     try {
       await navigator.clipboard.writeText(studioData.brand.email);
       setCopied(true);
-      toast.success("Email copied to clipboard", {
+      toast.success(t.copySuccess, {
         description: studioData.brand.email,
         duration: 3000,
       });
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      toast.error("Could not copy email address");
+      toast.error(t.copyError);
     }
   };
 
@@ -116,18 +120,18 @@ export function StudioContact() {
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-background border border-border text-xs font-mono text-muted mb-5">
                 <MessageSquare className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                <span>04 / Contact</span>
+                <span>{t.eyebrow}</span>
               </div>
 
               <h2
                 id="contact-heading"
                 className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground mb-4"
               >
-                Ready to ship your next build?
+                {t.heading}
               </h2>
 
               <p className="text-sm sm:text-base text-muted leading-relaxed">
-                Tell us what you are building or automating. You will get a direct technical response within 24 hours—no sales fluff.
+                {t.subtitle}
               </p>
             </div>
 
@@ -141,7 +145,7 @@ export function StudioContact() {
                 className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-background hover:bg-surface-hover border border-border hover:border-border-hover text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <Calendar className="w-4 h-4 text-accent" aria-hidden="true" />
-                <span>Book a 15-min Intro Call</span>
+                <span>{t.bookCall}</span>
               </a>
 
               {/* Copy email button */}
@@ -159,12 +163,12 @@ export function StudioContact() {
                   {copied ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                      <span className="text-accent">Copied</span>
+                      <span className="text-accent">{t.copied}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Copy</span>
+                      <span>{t.copy}</span>
                     </>
                   )}
                 </button>
@@ -182,7 +186,7 @@ export function StudioContact() {
               {/* Name */}
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="studio-name" className="text-xs font-mono text-foreground">
-                  Name
+                  {t.nameLabel}
                 </label>
                 <input
                   id="studio-name"
@@ -195,7 +199,7 @@ export function StudioContact() {
                     setName(e.target.value);
                     if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                   }}
-                  placeholder="Alex Rivera"
+                  placeholder={t.namePlaceholder}
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? "studio-name-error" : undefined}
                   className="w-full px-4 py-3 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -210,7 +214,7 @@ export function StudioContact() {
               {/* Email */}
               <div className="flex flex-col gap-1.5">
                 <label htmlFor="studio-email" className="text-xs font-mono text-foreground">
-                  Email
+                  {t.emailLabel}
                 </label>
                 <input
                   id="studio-email"
@@ -223,7 +227,7 @@ export function StudioContact() {
                     setEmail(e.target.value);
                     if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                   }}
-                  placeholder="alex@company.com"
+                  placeholder={t.emailPlaceholder}
                   aria-invalid={Boolean(errors.email)}
                   aria-describedby={errors.email ? "studio-email-error" : undefined}
                   className="w-full px-4 py-3 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -239,7 +243,7 @@ export function StudioContact() {
             {/* Service selector */}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="studio-service" className="text-xs font-mono text-foreground">
-                Service
+                {t.serviceLabel}
               </label>
               <select
                 id="studio-service"
@@ -253,7 +257,7 @@ export function StudioContact() {
                 aria-describedby={errors.service ? "studio-service-error" : undefined}
                 className="w-full px-4 py-3 rounded-xl bg-background border border-border text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                {studioData.serviceOptions.map((option) => (
+                {t.serviceOptions.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>
@@ -269,7 +273,7 @@ export function StudioContact() {
             {/* Project brief */}
             <div className="flex flex-col gap-1.5">
               <label htmlFor="studio-brief" className="text-xs font-mono text-foreground">
-                Project brief
+                {t.briefLabel}
               </label>
               <textarea
                 id="studio-brief"
@@ -281,7 +285,7 @@ export function StudioContact() {
                   setBrief(e.target.value);
                   if (errors.brief) setErrors((prev) => ({ ...prev, brief: undefined }));
                 }}
-                placeholder="Share your goals, current bottlenecks, target timeline, and any links..."
+                placeholder={t.briefPlaceholder}
                 aria-invalid={Boolean(errors.brief)}
                 aria-describedby={errors.brief ? "studio-brief-error" : undefined}
                 className="w-full px-4 py-3 rounded-xl bg-background border border-border text-sm text-foreground placeholder:text-muted-dark resize-y focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
@@ -298,7 +302,7 @@ export function StudioContact() {
               className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-accent text-background text-sm font-semibold hover:bg-accent/90 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
-              <span>Send Project Brief</span>
+              <span>{t.submitBtn}</span>
             </button>
           </form>
         </div>

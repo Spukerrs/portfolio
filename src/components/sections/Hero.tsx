@@ -5,6 +5,8 @@ import { type Variants, motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
 import { Copy, Check, ArrowDown, FileText, Sparkles, Terminal, Share2 } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
+import { portfolioTranslations } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import { ShareModal } from "@/components/ui/ShareModal";
 
 const TITLE_PART_1 = "AI Product Builder & ";
@@ -14,8 +16,10 @@ const FULL_TITLE = `${TITLE_PART_1}${TITLE_PART_2}`;
 type TypingPhase = "idle" | "typing-title" | "revealing-pitch" | "done";
 
 export function Hero() {
+  const { locale } = useLocale();
+  const t = portfolioTranslations[locale].hero;
   const { profile } = portfolioData;
-  const FULL_PITCH = profile.pitch;
+  const FULL_PITCH = t.pitch;
   const shouldReduceMotion = useReducedMotion();
 
   const [copied, setCopied] = useState(false);
@@ -108,13 +112,13 @@ export function Hero() {
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopied(true);
-      toast.success("Correo copiado al portapapeles", {
+      toast.success(t.copySuccess, {
         description: profile.email,
         duration: 3500,
       });
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      toast.error("No se pudo copiar el correo");
+      toast.error(t.copyError);
     }
   };
 
@@ -180,7 +184,7 @@ export function Hero() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
             </span>
-            <span>{profile.status.label}</span>
+            <span>{t.statusLabel}</span>
           </div>
         </motion.div>
 
@@ -281,8 +285,8 @@ export function Hero() {
           <div className="flex items-start gap-3.5">
             <span className="w-1.5 h-16 rounded-full bg-accent shrink-0 mt-0.5" />
             <p className="text-xs sm:text-sm text-muted leading-relaxed">
-              <strong className="text-foreground font-semibold">Mi filosofía: </strong>
-              {profile.philosophy.intro}
+              <strong className="text-foreground font-semibold">{t.philosophyLabel} </strong>
+              {t.philosophyIntro}
             </p>
           </div>
         </motion.div>
@@ -297,7 +301,7 @@ export function Hero() {
             href="#proyectos"
             className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-foreground text-background font-semibold text-sm hover:bg-white transition-all shadow-[0_0_24px_rgba(243,244,246,0.15)] hover:shadow-[0_0_32px_rgba(243,244,246,0.25)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span>Explorar proyectos</span>
+            <span>{t.exploreProjects}</span>
             <ArrowDown className="w-4 h-4" aria-hidden="true" />
           </a>
 
@@ -309,31 +313,31 @@ export function Hero() {
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-surface hover:bg-surface-hover border border-border hover:border-border-hover text-foreground font-medium text-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <FileText className="w-4 h-4 text-muted" aria-hidden="true" />
-            <span>Descargar CV</span>
+            <span>{t.downloadCv}</span>
           </a>
 
           {/* Share Profile Action */}
           <button
             type="button"
             onClick={() => setShareModalOpen(true)}
-            aria-label="Compartir portafolio profesional"
+            aria-label={t.share}
             className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-surface hover:bg-surface-hover border border-border hover:border-border-hover text-foreground font-medium text-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Share2 className="w-4 h-4 text-muted group-hover:text-foreground" aria-hidden="true" />
-            <span>Compartir</span>
+            <span>{t.share}</span>
           </button>
 
           {/* Copy Email Fast Action */}
           <button
             type="button"
             onClick={handleCopyEmail}
-            aria-label="Copiar dirección de correo electrónico al portapapeles"
+            aria-label={profile.email}
             className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-surface hover:bg-surface-hover border border-border hover:border-border-hover text-xs font-mono text-muted hover:text-foreground transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {copied ? (
               <>
                 <Check className="w-4 h-4 text-accent" aria-hidden="true" />
-                <span className="text-accent">Copiado</span>
+                <span className="text-accent">{t.copied}</span>
               </>
             ) : (
               <>
@@ -355,11 +359,11 @@ export function Hero() {
           </div>
           <div className="flex items-center gap-2">
             <Sparkles className="w-3.5 h-3.5 text-accent-sky" aria-hidden="true" />
-            <span>Orquestación de Agentes IA</span>
+            <span>{t.highlightAgents}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-accent" />
-            <span>{profile.location}</span>
+            <span>{t.location}</span>
           </div>
         </motion.div>
       </motion.div>

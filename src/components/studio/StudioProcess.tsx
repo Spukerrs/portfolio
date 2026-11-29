@@ -2,9 +2,12 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import { CheckCircle2 } from "lucide-react";
-import { studioData } from "@/data/studio";
+import { studioTranslations } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 
 export function StudioProcess() {
+  const { locale } = useLocale();
+  const t = studioTranslations[locale].process;
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -16,22 +19,22 @@ export function StudioProcess() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
         <div>
           <p className="text-xs font-mono uppercase tracking-widest text-accent mb-2">
-            03 / Process
+            {t.eyebrow}
           </p>
           <h2
             id="process-heading"
             className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground"
           >
-            Predictable execution in three steps.
+            {t.heading}
           </h2>
         </div>
         <p className="text-sm sm:text-base text-muted max-w-md">
-          No vague timelines or endless discovery calls. Clear scope, fixed milestones, and audited delivery.
+          {t.subtitle}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {studioData.process.map((item, index) => (
+        {t.steps.map((item, index) => (
           <motion.div
             key={item.step}
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}

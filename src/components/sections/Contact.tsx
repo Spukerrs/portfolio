@@ -6,27 +6,31 @@ import { toast } from "sonner";
 import { Copy, Check, Mail, ArrowUpRight, MessageSquare, ExternalLink, ChevronDown } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { portfolioData } from "@/data/portfolio";
+import { portfolioTranslations } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 
 export function Contact() {
+  const { locale } = useLocale();
+  const t = portfolioTranslations[locale].contact;
   const { profile } = portfolioData;
   const [copied, setCopied] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}&su=${encodeURIComponent("Contacto desde Portfolio — Proyecto / Colaboración")}`;
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}&su=${encodeURIComponent("Portfolio Contact — Project / Collaboration")}`;
 
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(profile.email);
       setCopied(true);
-      toast.success("Correo copiado al portapapeles", {
+      toast.success(t.copySuccess, {
         description: profile.email,
         duration: 3500,
       });
       setTimeout(() => setCopied(false), 2500);
       setMenuOpen(false);
     } catch {
-      toast.error("No se pudo copiar el correo");
+      toast.error(t.copyError);
     }
   };
 
@@ -52,21 +56,20 @@ export function Contact() {
         {/* Small header pill */}
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-background border border-border text-xs font-mono text-muted mb-6">
           <MessageSquare className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-          <span>Hablemos de ingeniería & producto</span>
+          <span>{t.pill}</span>
         </div>
 
         {/* Title */}
         <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-4">
-          ¿Tienes un proyecto o desafío técnico en mente?
+          {t.heading}
         </h2>
 
         {/* Concluding Philosophy & Service Statement */}
         <p className="text-sm sm:text-base text-muted max-w-xl mb-4 leading-relaxed">
-          {profile.philosophy.closing}
+          {t.closing}
         </p>
         <p className="text-xs sm:text-sm font-mono text-muted-dark max-w-lg mb-10 leading-relaxed">
-          Disponible para consultoría, desarrollo de plugins/automatizaciones para DaVinci Resolve, pipelines en
-          Python o creación de productos digitales asistidos por IA.
+          {t.availability}
         </p>
 
         {/* Email Interactive Card */}
@@ -87,12 +90,12 @@ export function Contact() {
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
-                  <span className="text-accent font-semibold">Copiado</span>
+                  <span className="text-accent font-semibold">{t.copied}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Copiar</span>
+                  <span>{t.copy}</span>
                 </>
               )}
             </button>
@@ -104,10 +107,10 @@ export function Contact() {
                 onClick={() => setMenuOpen(!menuOpen)}
                 aria-expanded={menuOpen}
                 aria-haspopup="true"
-                aria-label="Opciones para enviar correo"
+                aria-label={t.write}
                 className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-background text-xs font-semibold hover:bg-accent/90 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
-                <span>Escribir</span>
+                <span>{t.write}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${menuOpen ? "rotate-180" : ""}`} aria-hidden="true" />
               </button>
 

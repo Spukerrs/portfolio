@@ -5,10 +5,14 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Activity, Code2 } from "lucide-react";
 import { YoutubeIcon } from "@/components/ui/BrandIcons";
 import { studioData, type StudioProofCase } from "@/data/studio";
+import { studioTranslations, localizeProject } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { fetchLiveProjects } from "@/lib/supabase/portfolio-service";
 
 export function StudioFeaturedProof() {
+  const { locale } = useLocale();
+  const t = studioTranslations[locale].proof;
   const shouldReduceMotion = useReducedMotion();
   const [proofItems, setProofItems] = useState<StudioProofCase[]>(
     studioData.featuredProof
@@ -77,22 +81,50 @@ export function StudioFeaturedProof() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
         <div>
           <p className="text-xs font-mono uppercase tracking-widest text-accent mb-2">
-            02 / Featured Proof
+            {t.eyebrow}
           </p>
           <h2
             id="proof-heading"
             className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground"
           >
-            Shipped systems & measurable outcomes.
+            {t.heading}
           </h2>
         </div>
         <p className="text-sm sm:text-base text-muted max-w-md">
-          Real case studies across web performance, local AI automation, and custom product builds.
+          {t.subtitle}
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {proofItems.map((item, index) => (
+        {proofItems.map((rawItem, index) => {
+          const localizedBase = localizeProject(
+            {
+              id: rawItem.id,
+              title: rawItem.title,
+              category: "Apps & Web",
+              tagline: rawItem.tagline,
+              problem: "",
+              solution: rawItem.solution,
+              metrics: rawItem.metrics,
+              tags: rawItem.tags,
+              status: "En producción",
+              featured: true,
+              span: rawItem.span,
+              abstractVisual: { type: "web-remaster", accentColor: rawItem.accentColor },
+            },
+            locale
+          );
+          const item =
+            locale === "en"
+              ? rawItem
+              : {
+                  ...rawItem,
+                  title: localizedBase.title,
+                  tagline: localizedBase.tagline,
+                  solution: localizedBase.solution,
+                  metrics: localizedBase.metrics ?? rawItem.metrics,
+                };
+          return (
           <motion.article
             key={item.id}
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
@@ -113,7 +145,7 @@ export function StudioFeaturedProof() {
                     style={{ backgroundColor: item.accentColor }}
                     aria-hidden="true"
                   />
-                  {item.status}
+                  {t.statusMap[item.status]}
                 </span>
               </div>
 
@@ -159,7 +191,7 @@ export function StudioFeaturedProof() {
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent-muted border border-accent/25 text-xs font-mono text-accent hover:bg-accent/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <YoutubeIcon className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Video</span>
+                    <span>{t.videoBtn}</span>
                   </a>
                 )}
 
@@ -171,7 +203,7 @@ export function StudioFeaturedProof() {
                     aria-label={`Open live demo for ${item.title}`}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-background border border-border hover:border-border-hover text-xs font-mono text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
-                    <span>Live</span>
+                    <span>{t.liveBtn}</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
                 )}
@@ -185,13 +217,14 @@ export function StudioFeaturedProof() {
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-background border border-border hover:border-border-hover text-xs font-mono text-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <Code2 className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Repo</span>
+                    <span>{t.repoBtn}</span>
                   </a>
                 )}
               </div>
             </div>
           </motion.article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

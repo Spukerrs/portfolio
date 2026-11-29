@@ -4,8 +4,12 @@ import Link from "next/link";
 import { ArrowUp } from "lucide-react";
 import { YoutubeIcon } from "@/components/ui/BrandIcons";
 import { studioData } from "@/data/studio";
+import { studioTranslations } from "@/data/translations";
+import { useLocale } from "@/lib/i18n/LocaleContext";
 
 export function StudioFooter() {
+  const { locale } = useLocale();
+  const t = studioTranslations[locale].footer;
   const handleScrollToTop = () => {
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -26,7 +30,7 @@ export function StudioFooter() {
             href="/"
             className="text-muted hover:text-foreground transition-colors underline underline-offset-4 decoration-border"
           >
-            Personal Portfolio
+            {t.personalPortfolio}
           </Link>
         </div>
 
@@ -48,7 +52,7 @@ export function StudioFooter() {
             aria-label="Back to top"
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-surface border border-border hover:border-border-hover text-muted hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <span>Back to top</span>
+            <span>{t.backToTop}</span>
             <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
