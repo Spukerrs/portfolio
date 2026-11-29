@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import Link from "next/link";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 import { portfolioData } from "@/data/portfolio";
 
 export function Footer() {
@@ -30,8 +31,16 @@ export function Footer() {
           <span className="text-muted-dark">Diseñado con precisión técnica</span>
         </div>
 
-        {/* Right back to top button */}
-        <div className="flex items-center gap-4">
+        {/* Right studio shortcut & back to top button */}
+        <div className="flex items-center gap-3">
+          <Link
+            href="/studio"
+            aria-label="Ir a PromptToProd Studio"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-accent-muted border border-accent/25 text-accent hover:bg-accent/20 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <span>PromptToProd Studio</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
           <button
             type="button"
             onClick={handleScrollToTop}

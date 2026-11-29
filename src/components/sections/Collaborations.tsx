@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { portfolioData, type Collaboration } from "@/data/portfolio";
+import { fetchLiveCollaborations } from "@/lib/supabase/portfolio-service";
 import { LinkedinIcon } from "@/components/ui/BrandIcons";
 import {
   ArrowUpRight,
@@ -18,8 +19,20 @@ import {
 } from "lucide-react";
 
 export function Collaborations() {
-  const { collaborations } = portfolioData;
+  const [collaborations, setCollaborations] = useState<Collaboration[]>(
+    portfolioData.collaborations
+  );
   const [selectedCollab, setSelectedCollab] = useState<Collaboration | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveCollaborations().then((live) => {
+      if (active) setCollaborations(live);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Strictly unique list — no artificial duplicates
   const displayCollabs = collaborations;

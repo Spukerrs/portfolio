@@ -85,6 +85,15 @@ export function Navbar() {
 
         {/* Right action buttons */}
         <div className="hidden md:flex items-center gap-2">
+          <Link
+            href="/studio"
+            aria-label="Ir a PromptToProd Studio"
+            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono font-semibold text-background bg-accent hover:bg-accent/90 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <span>Studio</span>
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </Link>
+
           <button
             type="button"
             onClick={() => setShareModalOpen(true)}
@@ -139,6 +148,17 @@ export function Navbar() {
               {link.name}
             </Link>
           ))}
+
+          {/* Mobile Studio Shortcut */}
+          <Link
+            href="/studio"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center justify-between px-4 py-2.5 mt-1 rounded-lg text-xs font-mono font-semibold text-background bg-accent hover:bg-accent/90 transition-colors"
+          >
+            <span>PromptToProd Studio (PTP)</span>
+            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
+
           {/* Mobile Share Action */}
           <button
             type="button"

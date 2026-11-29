@@ -1,12 +1,72 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight, Activity, Code2 } from "lucide-react";
 import { YoutubeIcon } from "@/components/ui/BrandIcons";
-import { studioData } from "@/data/studio";
+import { studioData, type StudioProofCase } from "@/data/studio";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
+import { fetchLiveProjects } from "@/lib/supabase/portfolio-service";
 
 export function StudioFeaturedProof() {
   const shouldReduceMotion = useReducedMotion();
+  const [proofItems, setProofItems] = useState<StudioProofCase[]>(
+    studioData.featuredProof
+  );
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let active = true;
+
+    fetchLiveProjects().then((liveProjects) => {
+      if (!active) return;
+      const liveMap = new Map(liveProjects.map((p) => [p.id, p]));
+
+      // Update existing studio cases with live links/metrics
+      const updatedExisting = studioData.featuredProof.map((item) => {
+        const live = liveMap.get(item.id);
+        if (!live) return item;
+        return {
+          ...item,
+          githubUrl: live.githubUrl ?? item.githubUrl,
+          demoUrl: live.demoUrl ?? item.demoUrl,
+          youtubeUrl: live.youtubeUrl ?? item.youtubeUrl,
+          tags: live.tags.length > 0 ? live.tags : item.tags,
+        };
+      });
+
+      // Append any newly added featured projects from /admin
+      const existingIds = new Set(studioData.featuredProof.map((i) => i.id));
+      const newFeatured: StudioProofCase[] = liveProjects
+        .filter((p) => p.featured && !existingIds.has(p.id))
+        .map((p) => ({
+          id: p.id,
+          title: p.title,
+          category: p.category,
+          tagline: p.tagline,
+          solution: p.solution,
+          metrics: p.metrics || "Production-ready architecture",
+          status:
+            p.status === "En producción"
+              ? "In Production"
+              : p.status === "En desarrollo"
+              ? "In Development"
+              : "Prototype",
+          tags: p.tags,
+          githubUrl: p.githubUrl,
+          demoUrl: p.demoUrl,
+          youtubeUrl: p.youtubeUrl,
+          accentColor: p.abstractVisual.accentColor,
+          span: p.span,
+        }));
+
+      setProofItems([...updatedExisting, ...newFeatured]);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section
@@ -32,7 +92,7 @@ export function StudioFeaturedProof() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {studioData.featuredProof.map((item, index) => (
+        {proofItems.map((item, index) => (
           <motion.article
             key={item.id}
             initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}

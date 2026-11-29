@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, ArrowLeft } from "lucide-react";
 import { YoutubeIcon } from "@/components/ui/BrandIcons";
 import { studioData } from "@/data/studio";
 
@@ -57,6 +57,14 @@ export function StudioNavbar() {
 
           {/* Right actions */}
           <div className="hidden md:flex items-center gap-2">
+            <Link
+              href="/"
+              aria-label="Back to shair.dev home"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-border bg-surface/60 hover:bg-surface-hover hover:border-border-hover text-xs font-mono text-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Home</span>
+            </Link>
             <a
               href={studioData.brand.youtubeUrl}
               target="_blank"

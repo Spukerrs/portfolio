@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/ui/BrandIcons";
 import { portfolioData, type Project } from "@/data/portfolio";
+import { fetchLiveProjects } from "@/lib/supabase/portfolio-service";
 
 function ProjectVisual({ project }: { project: Project }) {
   const { type } = project.abstractVisual;
@@ -436,7 +437,18 @@ const KANBAN_STAGES: StageMeta[] = [
 ];
 
 export function BentoProjects() {
+  const [projects, setProjects] = useState<Project[]>(portfolioData.projects);
   const [selectedStage, setSelectedStage] = useState<StageFilter>("Todas");
+
+  useEffect(() => {
+    let active = true;
+    fetchLiveProjects().then((live) => {
+      if (active) setProjects(live);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Shelf Drag & Scroll State
   const shelfRef = useRef<HTMLDivElement>(null);
@@ -452,8 +464,8 @@ export function BentoProjects() {
 
   const filteredShelfProjects =
     selectedStage === "Todas"
-      ? portfolioData.projects
-      : portfolioData.projects.filter((p) => p.status === selectedStage);
+      ? projects
+      : projects.filter((p) => p.status === selectedStage);
 
   const activeStageMeta = KANBAN_STAGES.find((s) => s.status === selectedStage) || KANBAN_STAGES[0];
 
@@ -567,8 +579,8 @@ export function BentoProjects() {
             {KANBAN_STAGES.map((stage) => {
               const count =
                 stage.status === "Todas"
-                  ? portfolioData.projects.length
-                  : portfolioData.projects.filter((p) => p.status === stage.status).length;
+                  ? projects.length
+                  : projects.filter((p) => p.status === stage.status).length;
               const isSelected = selectedStage === stage.status;
               const StageIcon = stage.icon;
 
