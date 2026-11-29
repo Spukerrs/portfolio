@@ -713,15 +713,16 @@ export const collabItemTranslations: Record<
 
 export function localizeProject(project: Project, locale: Locale): Project {
   if (locale === "es") return project;
-  const copy = projectItemTranslations[project.id]?.[locale];
-  if (!copy) return project;
+  const dbCopy = project.translations?.[locale];
+  const staticCopy = projectItemTranslations[project.id]?.[locale];
+  if (!dbCopy && !staticCopy) return project;
   return {
     ...project,
-    title: copy.title,
-    tagline: copy.tagline,
-    problem: copy.problem,
-    solution: copy.solution,
-    metrics: copy.metrics ?? project.metrics,
+    title: dbCopy?.title?.trim() || staticCopy?.title || project.title,
+    tagline: dbCopy?.tagline?.trim() || staticCopy?.tagline || project.tagline,
+    problem: dbCopy?.problem?.trim() || staticCopy?.problem || project.problem,
+    solution: dbCopy?.solution?.trim() || staticCopy?.solution || project.solution,
+    metrics: dbCopy?.metrics?.trim() || staticCopy?.metrics || project.metrics,
   };
 }
 

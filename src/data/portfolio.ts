@@ -30,6 +30,14 @@ export interface Profile {
 
 export type ProjectCategory = "Automatización & IA" | "Video & Plugins" | "Apps & Web";
 
+export interface ProjectTranslationFields {
+  title?: string;
+  tagline?: string;
+  problem?: string;
+  solution?: string;
+  metrics?: string;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -57,6 +65,7 @@ export interface Project {
     type: "waveform" | "pipeline" | "vision-guard" | "sqlite-grid" | "habit-breathe" | "accessibility" | "web-remaster";
     accentColor: string;
   };
+  translations?: Partial<Record<"en" | "pt", ProjectTranslationFields>>;
 }
 
 export interface TeamMember {

@@ -68,6 +68,16 @@ interface ProjectFormState {
   mediaAlt: string;
   visualType: Project["abstractVisual"]["type"];
   accentColor: string;
+  enTitle: string;
+  enTagline: string;
+  enProblem: string;
+  enSolution: string;
+  enMetrics: string;
+  ptTitle: string;
+  ptTagline: string;
+  ptProblem: string;
+  ptSolution: string;
+  ptMetrics: string;
 }
 
 const EMPTY_FORM: ProjectFormState = {
@@ -93,6 +103,16 @@ const EMPTY_FORM: ProjectFormState = {
   mediaAlt: "",
   visualType: "web-remaster",
   accentColor: "#10B981",
+  enTitle: "",
+  enTagline: "",
+  enProblem: "",
+  enSolution: "",
+  enMetrics: "",
+  ptTitle: "",
+  ptTagline: "",
+  ptProblem: "",
+  ptSolution: "",
+  ptMetrics: "",
 };
 
 function slugify(value: string): string {
@@ -118,6 +138,7 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
     isQuickToggle: boolean;
   } | null>(null);
   const [selectedReplaceId, setSelectedReplaceId] = useState<string>("");
+  const [translationTab, setTranslationTab] = useState<"en" | "pt">("en");
 
   const featuredProjects = projects.filter((p) => p.featured);
 
@@ -194,6 +215,16 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
       mediaAlt: project.media?.alt ?? "",
       visualType: project.abstractVisual.type,
       accentColor: project.abstractVisual.accentColor,
+      enTitle: project.translations?.en?.title ?? "",
+      enTagline: project.translations?.en?.tagline ?? "",
+      enProblem: project.translations?.en?.problem ?? "",
+      enSolution: project.translations?.en?.solution ?? "",
+      enMetrics: project.translations?.en?.metrics ?? "",
+      ptTitle: project.translations?.pt?.title ?? "",
+      ptTagline: project.translations?.pt?.tagline ?? "",
+      ptProblem: project.translations?.pt?.problem ?? "",
+      ptSolution: project.translations?.pt?.solution ?? "",
+      ptMetrics: project.translations?.pt?.metrics ?? "",
     });
     setShowForm(true);
   };
@@ -337,6 +368,22 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
       abstractVisual: {
         type: form.visualType,
         accentColor: form.accentColor || "#10B981",
+      },
+      translations: {
+        en: {
+          title: form.enTitle.trim() || undefined,
+          tagline: form.enTagline.trim() || undefined,
+          problem: form.enProblem.trim() || undefined,
+          solution: form.enSolution.trim() || undefined,
+          metrics: form.enMetrics.trim() || undefined,
+        },
+        pt: {
+          title: form.ptTitle.trim() || undefined,
+          tagline: form.ptTagline.trim() || undefined,
+          problem: form.ptProblem.trim() || undefined,
+          solution: form.ptSolution.trim() || undefined,
+          metrics: form.ptMetrics.trim() || undefined,
+        },
       },
     };
 
@@ -753,6 +800,121 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
               />
               <span>Destacar en /studio (Featured)</span>
             </label>
+          </div>
+
+          {/* Optional EN / PT Translations */}
+          <div className="p-4 rounded-2xl bg-background border border-border space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-mono text-foreground">
+                Traducciones opcionales (para el cambio de idioma EN / PT)
+              </span>
+              <div className="inline-flex p-0.5 rounded-full bg-surface border border-border">
+                <button
+                  type="button"
+                  onClick={() => setTranslationTab("en")}
+                  className={`px-3 py-1 rounded-full text-[11px] font-mono cursor-pointer transition-colors ${
+                    translationTab === "en"
+                      ? "bg-accent text-background font-semibold"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  English (EN)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTranslationTab("pt")}
+                  className={`px-3 py-1 rounded-full text-[11px] font-mono cursor-pointer transition-colors ${
+                    translationTab === "pt"
+                      ? "bg-accent text-background font-semibold"
+                      : "text-muted hover:text-foreground"
+                  }`}
+                >
+                  Português (PT)
+                </button>
+              </div>
+            </div>
+
+            {translationTab === "en" ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input
+                  value={form.enTitle}
+                  onChange={(e) => setForm((prev) => ({ ...prev, enTitle: e.target.value }))}
+                  placeholder="Title (EN)"
+                  aria-label="Project title in English"
+                  className="px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+                <input
+                  value={form.enTagline}
+                  onChange={(e) => setForm((prev) => ({ ...prev, enTagline: e.target.value }))}
+                  placeholder="Tagline (EN)"
+                  aria-label="Project tagline in English"
+                  className="px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+                <textarea
+                  rows={2}
+                  value={form.enProblem}
+                  onChange={(e) => setForm((prev) => ({ ...prev, enProblem: e.target.value }))}
+                  placeholder="Problem (EN)"
+                  aria-label="Project problem in English"
+                  className="px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+                <textarea
+                  rows={2}
+                  value={form.enSolution}
+                  onChange={(e) => setForm((prev) => ({ ...prev, enSolution: e.target.value }))}
+                  placeholder="Solution (EN)"
+                  aria-label="Project solution in English"
+                  className="px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+                <input
+                  value={form.enMetrics}
+                  onChange={(e) => setForm((prev) => ({ ...prev, enMetrics: e.target.value }))}
+                  placeholder="Metrics (EN)"
+                  aria-label="Project metrics in English"
+                  className="md:col-span-2 px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <input
+                  value={form.ptTitle}
+                  onChange={(e) => setForm((prev) => ({ ...prev, ptTitle: e.target.value }))}
+                  placeholder="Título (PT)"
+                  aria-label="Título do projeto em Português"
+                  className="px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+                <input
+                  value={form.ptTagline}
+                  onChange={(e) => setForm((prev) => ({ ...prev, ptTagline: e.target.value }))}
+                  placeholder="Subtítulo / Tagline (PT)"
+                  aria-label="Tagline do projeto em Português"
+                  className="px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+                <textarea
+                  rows={2}
+                  value={form.ptProblem}
+                  onChange={(e) => setForm((prev) => ({ ...prev, ptProblem: e.target.value }))}
+                  placeholder="Problema (PT)"
+                  aria-label="Problema do projeto em Português"
+                  className="px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+                <textarea
+                  rows={2}
+                  value={form.ptSolution}
+                  onChange={(e) => setForm((prev) => ({ ...prev, ptSolution: e.target.value }))}
+                  placeholder="Solução (PT)"
+                  aria-label="Solução do projeto em Português"
+                  className="px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+                <input
+                  value={form.ptMetrics}
+                  onChange={(e) => setForm((prev) => ({ ...prev, ptMetrics: e.target.value }))}
+                  placeholder="Métricas (PT)"
+                  aria-label="Métricas do projeto em Português"
+                  className="md:col-span-2 px-3 py-2 rounded-xl bg-surface border border-border text-xs text-foreground"
+                />
+              </div>
+            )}
           </div>
 
           <div className="flex justify-end gap-3 pt-4 border-t border-border">

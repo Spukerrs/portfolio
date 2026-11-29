@@ -29,6 +29,7 @@ export interface ProjectRow {
   co_author: TeamMember | null;
   media: Project["media"] | null;
   abstract_visual: Project["abstractVisual"] | null;
+  translations?: Project["translations"] | null;
   sort_order: number;
 }
 
@@ -72,6 +73,7 @@ export function mapRowToProject(row: ProjectRow): Project {
       type: "web-remaster",
       accentColor: "#10B981",
     },
+    translations: row.translations ?? undefined,
   };
 }
 
@@ -95,6 +97,7 @@ export function mapProjectToRow(project: Project, sortOrder = 0): ProjectRow {
     co_author: project.coAuthor?.name?.trim() ? project.coAuthor : null,
     media: project.media?.src?.trim() ? project.media : null,
     abstract_visual: project.abstractVisual,
+    translations: project.translations ?? {},
     sort_order: sortOrder,
   };
 }

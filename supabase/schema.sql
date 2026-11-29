@@ -23,6 +23,7 @@ create table if not exists public.projects (
   co_author jsonb,
   media jsonb,
   abstract_visual jsonb not null default '{"type":"web-remaster","accentColor":"#10B981"}'::jsonb,
+  translations jsonb not null default '{}'::jsonb,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
@@ -43,6 +44,7 @@ create table if not exists public.collaborations (
   project_url_label text,
   image_url text,
   blog_slug text,
+  translations jsonb not null default '{}'::jsonb,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
