@@ -1,5 +1,6 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Hero } from "@/components/sections/Hero";
+import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
 import { BentoProjects } from "@/components/sections/BentoProjects";
 import { Collaborations } from "@/components/sections/Collaborations";
 import { StackAndWorkflow } from "@/components/sections/StackAndWorkflow";
@@ -21,6 +22,9 @@ export default function Home() {
       <main className="flex-1 w-full">
         {/* Hero Presentation */}
         <Hero />
+
+        {/* Curated Featured Projects (synced with /admin) */}
+        <FeaturedProjects />
 
         {/* Pipeline & Filterable Projects */}
         <BentoProjects />

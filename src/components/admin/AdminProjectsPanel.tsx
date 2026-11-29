@@ -18,6 +18,7 @@ import { getSupabaseClient } from "@/lib/supabase/client";
 import {
   mapProjectToRow,
   mapRowToProject,
+  MAX_FEATURED_PROJECTS,
   uploadPortfolioMedia,
   type ProjectRow,
 } from "@/lib/supabase/portfolio-service";
@@ -112,6 +113,13 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
   const [form, setForm] = useState<ProjectFormState>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [pendingFeaturedProject, setPendingFeaturedProject] = useState<{
+    project: Project;
+    isQuickToggle: boolean;
+  } | null>(null);
+  const [selectedReplaceId, setSelectedReplaceId] = useState<string>("");
+
+  const featuredProjects = projects.filter((p) => p.featured);
 
   const loadProjects = useCallback(async () => {
     const supabase = getSupabaseClient();
@@ -212,10 +220,80 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
     }
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const saveProjectToSupabase = async (
+    project: Project,
+    replaceId?: string
+  ) => {
     const supabase = getSupabaseClient();
     if (!supabase) return;
+
+    setSaving(true);
+    try {
+      if (replaceId) {
+        const { error: unfeatureErr } = await supabase
+          .from("projects")
+          .update({ featured: false })
+          .eq("id", replaceId);
+
+        if (unfeatureErr) {
+          toast.error("Error reemplazando destacado", {
+            description: unfeatureErr.message,
+          });
+          setSaving(false);
+          return;
+        }
+      }
+
+      const existingIndex = projects.findIndex((p) => p.id === project.id);
+      const sortOrder = existingIndex >= 0 ? existingIndex : projects.length;
+      const row = mapProjectToRow(project, sortOrder);
+      const { error } = await supabase
+        .from("projects")
+        .upsert(row, { onConflict: "id" });
+
+      if (error) {
+        toast.error("Error al guardar proyecto", { description: error.message });
+        return;
+      }
+
+      toast.success(
+        replaceId
+          ? "Destacado reemplazado correctamente"
+          : editingId
+          ? "Proyecto actualizado"
+          : "Proyecto creado"
+      );
+      setShowForm(false);
+      setEditingId(null);
+      setPendingFeaturedProject(null);
+      setSelectedReplaceId("");
+      loadProjects();
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleQuickToggleFeatured = async (proj: Project) => {
+    if (proj.featured) {
+      await saveProjectToSupabase({ ...proj, featured: false });
+      return;
+    }
+
+    const otherFeatured = projects.filter((p) => p.featured && p.id !== proj.id);
+    if (otherFeatured.length >= MAX_FEATURED_PROJECTS) {
+      setSelectedReplaceId(otherFeatured[0].id);
+      setPendingFeaturedProject({
+        project: { ...proj, featured: true },
+        isQuickToggle: true,
+      });
+      return;
+    }
+
+    await saveProjectToSupabase({ ...proj, featured: true });
+  };
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
 
     const finalId = (editingId || form.id || slugify(form.title)).trim();
     if (!finalId || !form.title.trim()) {
@@ -262,22 +340,14 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
       },
     };
 
-    setSaving(true);
-    const row = mapProjectToRow(project, projects.length);
-    const { error } = await supabase
-      .from("projects")
-      .upsert(row, { onConflict: "id" });
-    setSaving(false);
-
-    if (error) {
-      toast.error("Error al guardar proyecto", { description: error.message });
+    const otherFeatured = projects.filter((p) => p.featured && p.id !== project.id);
+    if (project.featured && otherFeatured.length >= MAX_FEATURED_PROJECTS) {
+      setSelectedReplaceId(otherFeatured[0].id);
+      setPendingFeaturedProject({ project, isQuickToggle: false });
       return;
     }
 
-    toast.success(editingId ? "Proyecto actualizado" : "Proyecto creado");
-    setShowForm(false);
-    setEditingId(null);
-    loadProjects();
+    await saveProjectToSupabase(project);
   };
 
   const handleDelete = async (id: string, title: string) => {
@@ -299,9 +369,23 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
     <section aria-label="Gestión de proyectos" className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold tracking-tight">Proyectos ({projects.length})</h2>
-          <p className="text-xs font-mono text-muted">
-            Los proyectos marcados como destacados también se reflejan en /studio.
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-xl font-bold tracking-tight">Proyectos ({projects.length})</h2>
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono border ${
+                featuredProjects.length >= MAX_FEATURED_PROJECTS
+                  ? "bg-amber-400/10 border-amber-400/30 text-amber-400"
+                  : "bg-accent-muted border-accent/25 text-accent"
+              }`}
+            >
+              <Star className="w-3 h-3" aria-hidden="true" />
+              <span>
+                Destacados: {featuredProjects.length} / {MAX_FEATURED_PROJECTS}
+              </span>
+            </span>
+          </div>
+          <p className="text-xs font-mono text-muted mt-1">
+            Se muestran en la Home (máx. {MAX_FEATURED_PROJECTS}) y en /studio. Si se llena, elegís cuál reemplazar.
           </p>
         </div>
 
@@ -746,6 +830,20 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    onClick={() => handleQuickToggleFeatured(proj)}
+                    disabled={saving}
+                    aria-label={proj.featured ? `Quitar destacado de ${proj.title}` : `Destacar ${proj.title}`}
+                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${
+                      proj.featured
+                        ? "bg-accent-muted border-accent/30 text-accent"
+                        : "bg-background border-border hover:border-border-hover text-muted hover:text-foreground"
+                    }`}
+                  >
+                    <Star className={`w-3 h-3 ${proj.featured ? "fill-current" : ""}`} aria-hidden="true" />
+                    <span>{proj.featured ? "Destacado" : "Destacar"}</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => startEdit(proj)}
                     aria-label={`Editar ${proj.title}`}
                     className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-background border border-border hover:border-border-hover text-xs font-mono text-foreground cursor-pointer"
@@ -766,6 +864,111 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
               </div>
             </article>
           ))}
+        </div>
+      )}
+
+      {/* Replacement Modal when Featured Limit (5) is reached */}
+      {pendingFeaturedProject && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="replace-featured-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-lg p-6 rounded-3xl bg-surface border border-border shadow-2xl space-y-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono text-amber-400 mb-1">
+                  <Star className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Límite alcanzado ({MAX_FEATURED_PROJECTS}/{MAX_FEATURED_PROJECTS})</span>
+                </span>
+                <h3 id="replace-featured-title" className="text-lg font-bold text-foreground">
+                  ¿Cuál proyecto destacado querés reemplazar?
+                </h3>
+                <p className="text-xs text-muted mt-1">
+                  Elegí cuál sale de destacados para darle lugar a{" "}
+                  <strong className="text-foreground">{pendingFeaturedProject.project.title}</strong>.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPendingFeaturedProject(null)}
+                aria-label="Cancelar reemplazo"
+                className="p-2 rounded-lg text-muted hover:text-foreground hover:bg-background cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
+              {featuredProjects
+                .filter((p) => p.id !== pendingFeaturedProject.project.id)
+                .map((fp) => {
+                  const selected = selectedReplaceId === fp.id;
+                  return (
+                    <button
+                      key={fp.id}
+                      type="button"
+                      onClick={() => setSelectedReplaceId(fp.id)}
+                      className={`w-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer flex items-center justify-between gap-3 ${
+                        selected
+                          ? "bg-accent-muted border-accent text-foreground"
+                          : "bg-background border-border hover:border-border-hover text-muted hover:text-foreground"
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground truncate">{fp.title}</p>
+                        <p className="text-[11px] font-mono text-muted truncate">{fp.category} · {fp.status}</p>
+                      </div>
+                      <span
+                        className={`w-4 h-4 rounded-full border shrink-0 ${
+                          selected ? "bg-accent border-accent" : "border-border"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-border">
+              {!pendingFeaturedProject.isQuickToggle && (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={() =>
+                    saveProjectToSupabase({
+                      ...pendingFeaturedProject.project,
+                      featured: false,
+                    })
+                  }
+                  className="px-4 py-2 rounded-xl bg-background border border-border text-xs font-mono text-muted hover:text-foreground cursor-pointer"
+                >
+                  Guardar sin destacar
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setPendingFeaturedProject(null)}
+                className="px-4 py-2 rounded-xl bg-background border border-border text-xs font-mono text-muted hover:text-foreground cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={saving || !selectedReplaceId}
+                onClick={() =>
+                  saveProjectToSupabase(
+                    pendingFeaturedProject.project,
+                    selectedReplaceId
+                  )
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-accent text-background text-xs font-semibold hover:bg-accent/90 disabled:opacity-60 cursor-pointer"
+              >
+                {saving && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+                <span>Reemplazar y Destacar</span>
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </section>

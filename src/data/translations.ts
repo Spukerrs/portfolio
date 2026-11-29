@@ -47,6 +47,15 @@ export const portfolioTranslations = {
       copyError: "No se pudo copiar el correo",
       highlightAgents: "Orquestación de Agentes IA",
     },
+    featured: {
+      eyebrow: "Selección Curada",
+      heading: "Proyectos Destacados",
+      subtitle: "Los trabajos principales elegidos desde el panel administrativo.",
+      badge: "Destacado",
+      viewRepo: "Código",
+      viewDemo: "Demo",
+      viewVideo: "Video",
+    },
     projects: {
       eyebrow: "Portafolio de Soluciones",
       heading: "Proyectos & Herramientas",
@@ -198,6 +207,15 @@ export const portfolioTranslations = {
       copyError: "Could not copy email",
       highlightAgents: "AI Agent Orchestration",
     },
+    featured: {
+      eyebrow: "Curated Selection",
+      heading: "Featured Projects",
+      subtitle: "Top builds selected and managed directly from the admin panel.",
+      badge: "Featured",
+      viewRepo: "Code",
+      viewDemo: "Demo",
+      viewVideo: "Video",
+    },
     projects: {
       eyebrow: "Solution Portfolio",
       heading: "Projects & Tools",
@@ -348,6 +366,15 @@ export const portfolioTranslations = {
       copySuccess: "E-mail copiado para a área de transferência",
       copyError: "Não foi possível copiar o e-mail",
       highlightAgents: "Orquestração de Agentes de IA",
+    },
+    featured: {
+      eyebrow: "Seleção Curada",
+      heading: "Projetos em Destaque",
+      subtitle: "Principais trabalhos selecionados diretamente pelo painel administrativo.",
+      badge: "Destaque",
+      viewRepo: "Código",
+      viewDemo: "Demo",
+      viewVideo: "Vídeo",
     },
     projects: {
       eyebrow: "Portfólio de Soluções",

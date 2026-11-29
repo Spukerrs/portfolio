@@ -8,6 +8,7 @@ import {
 import { getSupabaseClient } from "@/lib/supabase/client";
 
 export const MEDIA_BUCKET = "portfolio-media";
+export const MAX_FEATURED_PROJECTS = 5;
 
 export interface ProjectRow {
   id: string;
