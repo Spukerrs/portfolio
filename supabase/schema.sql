@@ -48,7 +48,11 @@ create table if not exists public.collaborations (
   updated_at timestamptz not null default now()
 );
 
--- 3. Enable Row Level Security (RLS)
+-- 3. Grant schema & table privileges + Enable Row Level Security (RLS)
+grant usage on schema public to anon, authenticated;
+grant select on table public.projects, public.collaborations to anon, authenticated;
+grant insert, update, delete on table public.projects, public.collaborations to authenticated;
+
 alter table public.projects enable row level security;
 alter table public.collaborations enable row level security;
 
