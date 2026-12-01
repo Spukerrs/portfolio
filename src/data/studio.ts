@@ -222,6 +222,6 @@ export const studioData = {
     "High-Performance Websites & Redesigns",
     "AI Automations & Workflows",
     "Custom Web Apps & MVPs",
-    "Technical Audit / Other",
+    "Other — Let's talk",
   ],
 };

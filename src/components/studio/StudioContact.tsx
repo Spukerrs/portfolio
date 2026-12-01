@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { toast } from "sonner";
-import { Calendar, Check, Copy, Mail, Send, MessageSquare } from "lucide-react";
+import { Calendar, Check, Copy, Mail, Send, MessageSquare, ExternalLink } from "lucide-react";
 import { studioData } from "@/data/studio";
 import { studioTranslations } from "@/data/translations";
 import { useLocale } from "@/lib/i18n/LocaleContext";
@@ -45,8 +45,7 @@ export function StudioContact() {
     return nextErrors;
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const submitWithChannel = (channel: "gmail" | "mailto") => {
     const validationErrors = validate();
     setErrors(validationErrors);
 
@@ -59,7 +58,6 @@ export function StudioContact() {
 
     const subject = `[PromptToProd] ${service} — ${name.trim()}`;
     const body = `Name: ${name.trim()}\nEmail: ${email.trim()}\nService: ${service}\n\nProject Brief:\n${brief.trim()}`;
-    const mailtoUrl = `mailto:${studioData.brand.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
     toast.success(t.successToast, {
       description: `${t.successDesc} ${studioData.brand.email}.`,
@@ -67,7 +65,17 @@ export function StudioContact() {
     });
 
     if (typeof window !== "undefined") {
-      window.location.href = mailtoUrl;
+      if (channel === "gmail") {
+        const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+          studioData.brand.email
+        )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        window.open(gmailUrl, "_blank", "noopener,noreferrer");
+      } else {
+        const mailtoUrl = `mailto:${studioData.brand.email}?subject=${encodeURIComponent(
+          subject
+        )}&body=${encodeURIComponent(body)}`;
+        window.location.href = mailtoUrl;
+      }
     }
 
     setName("");
@@ -75,6 +83,11 @@ export function StudioContact() {
     setService(t.serviceOptions[0]);
     setBrief("");
     setErrors({});
+  };
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    submitWithChannel("gmail");
   };
 
   const handleCopyEmail = async () => {
@@ -297,13 +310,24 @@ export function StudioContact() {
               )}
             </div>
 
-            <button
-              type="submit"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-accent text-background text-sm font-semibold hover:bg-accent/90 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
-            >
-              <Send className="w-4 h-4" aria-hidden="true" />
-              <span>{t.submitBtn}</span>
-            </button>
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button
+                type="submit"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-accent text-background text-sm font-semibold hover:bg-accent/90 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              >
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                <span>{t.submitBtn}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => submitWithChannel("mailto")}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-background hover:bg-surface-hover border border-border hover:border-border-hover text-foreground text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <Send className="w-4 h-4 text-accent" aria-hidden="true" />
+                <span>{t.submitMailAppBtn}</span>
+              </button>
+            </div>
           </form>
         </div>
       </motion.div>

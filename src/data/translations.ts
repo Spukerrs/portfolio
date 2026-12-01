@@ -873,12 +873,13 @@ export const studioTranslations = {
       serviceLabel: "Service",
       briefLabel: "Project brief",
       briefPlaceholder: "Share your goals, current bottlenecks, target timeline, and any links...",
-      submitBtn: "Send Project Brief",
+      submitBtn: "Send via Gmail (Browser)",
+      submitMailAppBtn: "Open Mail App",
       serviceOptions: [
         "High-Performance Websites & Redesigns",
         "AI Automations & Workflows",
         "Custom Web Apps & MVPs",
-        "Technical Audit / Other",
+        "Other — Let's talk",
       ],
       errors: {
         name: "Please enter your name (at least 2 characters).",
@@ -1027,12 +1028,13 @@ export const studioTranslations = {
       serviceLabel: "Servicio",
       briefLabel: "Resumen del proyecto",
       briefPlaceholder: "Contanos objetivos, cuellos de botella actuales, plazo ideal y enlaces...",
-      submitBtn: "Enviar Brief del Proyecto",
+      submitBtn: "Enviar por Gmail (Navegador)",
+      submitMailAppBtn: "Abrir app de correo",
       serviceOptions: [
         "Webs de Alto Rendimiento & Rediseños",
         "Automatizaciones & Flujos con IA",
         "Web Apps a Medida & MVPs",
-        "Auditoría Técnica / Otro",
+        "Otro — Hablemos",
       ],
       errors: {
         name: "Ingresá tu nombre (al menos 2 caracteres).",
@@ -1181,12 +1183,13 @@ export const studioTranslations = {
       serviceLabel: "Serviço",
       briefLabel: "Resumo do projeto",
       briefPlaceholder: "Compartilhe objetivos, gargalos atuais, prazo desejado e links...",
-      submitBtn: "Enviar Resumo do Projeto",
+      submitBtn: "Enviar pelo Gmail (Navegador)",
+      submitMailAppBtn: "Abrir app de e-mail",
       serviceOptions: [
         "Sites de Alto Desempenho & Redesigns",
         "Automações & Fluxos com IA",
         "Web Apps Sob Medida & MVPs",
-        "Auditoria Técnica / Outro",
+        "Outro — Vamos conversar",
       ],
       errors: {
         name: "Digite seu nome (pelo menos 2 caracteres).",
