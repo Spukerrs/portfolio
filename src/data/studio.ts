@@ -51,7 +51,7 @@ export const studioData = {
     name: "PromptToProd",
     shortName: "PTP",
     tagline: "AI-Native Product & Automation Studio",
-    email: portfolioData.profile.email,
+    email: "prompttoprod.studio@gmail.com",
     youtubeUrl: STUDIO_YOUTUBE_URL,
     youtubeHandle: STUDIO_YOUTUBE_HANDLE,
     calLink: STUDIO_CAL_LINK,
