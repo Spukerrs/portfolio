@@ -36,7 +36,7 @@ export interface StudioProcessStep {
 
 export const STUDIO_YOUTUBE_URL = "https://www.youtube.com/@Promptoprod";
 export const STUDIO_YOUTUBE_HANDLE = "@Promptoprod";
-export const STUDIO_CAL_LINK = "[CAL_COM_LINK]";
+export const STUDIO_CAL_LINK = "https://cal.com/promptoprod/15min";
 
 const projectMap = new Map<string, Project>(
   portfolioData.projects.map((project) => [project.id, project])
