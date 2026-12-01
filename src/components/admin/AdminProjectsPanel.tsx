@@ -332,6 +332,19 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
       return;
     }
 
+    if (
+      !form.enTitle.trim() ||
+      !form.enTagline.trim() ||
+      !form.ptTitle.trim() ||
+      !form.ptTagline.trim()
+    ) {
+      toast.error("Faltan traducciones (EN / PT)", {
+        description:
+          "Completá al menos el Título y Subtítulo en English (EN) y Português (PT) para que el proyecto se traduzca en todo el sitio.",
+      });
+      return;
+    }
+
     const project: Project = {
       id: finalId,
       title: form.title.trim(),
@@ -802,12 +815,32 @@ export function AdminProjectsPanel({ refreshKey }: { refreshKey: number }) {
             </label>
           </div>
 
-          {/* Optional EN / PT Translations */}
+          {/* EN / PT Translations (Required to keep ES / EN / PT in sync) */}
           <div className="p-4 rounded-2xl bg-background border border-border space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-mono text-foreground">
-                Traducciones opcionales (para el cambio de idioma EN / PT)
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-mono text-foreground">
+                  Traducciones (EN / PT) *
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${
+                    form.enTitle.trim() && form.enTagline.trim()
+                      ? "bg-accent-muted border-accent/25 text-accent"
+                      : "bg-amber-400/10 border-amber-400/30 text-amber-400"
+                  }`}
+                >
+                  EN {form.enTitle.trim() && form.enTagline.trim() ? "✓" : "pendiente"}
+                </span>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono border ${
+                    form.ptTitle.trim() && form.ptTagline.trim()
+                      ? "bg-accent-muted border-accent/25 text-accent"
+                      : "bg-amber-400/10 border-amber-400/30 text-amber-400"
+                  }`}
+                >
+                  PT {form.ptTitle.trim() && form.ptTagline.trim() ? "✓" : "pendiente"}
+                </span>
+              </div>
               <div className="inline-flex p-0.5 rounded-full bg-surface border border-border">
                 <button
                   type="button"
